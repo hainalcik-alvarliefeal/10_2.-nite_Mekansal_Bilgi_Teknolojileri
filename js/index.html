@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2. Ünite: Mekânsal Bilgi Teknolojileri — İnteraktif Değerlendirme Uygulaması</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <!-- Üst Çubuk -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="btnSidebarToggle" class="icon-btn mobile-only" title="Menüyü Aç/Kapat" aria-label="Menü">☰</button>
+      <div class="brand">
+        <span class="brand-compass" aria-hidden="true">🧭</span>
+        <div>
+          <div class="brand-sub">9. SINIF COĞRAFYA · 2. ÜNİTE</div>
+          <h1 class="brand-title">Mekânsal Bilgi Teknolojileri</h1>
+        </div>
+      </div>
+    </div>
+    <div class="topbar-center">
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="progressText">Tamamlanan: 0 / 26 Görev</span>
+          <span id="liveScoreBadge" class="score-pill">Anlık Puan: 0 / 100</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div id="studentPill" class="student-pill hidden" title="Öğrenci bilgilerini düzenle">
+        <span class="student-avatar">👤</span>
+        <span id="studentPillText"></span>
+      </div>
+      <button id="btnShowSummary" class="btn btn-primary btn-sm">📊 Karne & Gönder</button>
+      <button id="btnTeacherModal" class="btn btn-outline btn-sm" title="Google E-Tablolar Bağlantı Ayarı">⚙️ E-Tablo</button>
+    </div>
+  </header>
+
+  <!-- Giriş Ekranı -->
+  <section id="welcomeScreen" class="welcome-screen">
+    <div class="welcome-card">
+      <div class="welcome-hero">
+        <span class="hero-tag">TÜRKİYE YÜZYILI MAARİF MODELİ · 9. SINIF COĞRAFYA</span>
+        <h2>2. Ünite: Mekânsal Bilgi Teknolojileri</h2>
+        <p>Ders kitabındaki tüm <strong>uygulamalar, etkinlikler, saha çalışması, performans görevi</strong> ve <strong>ünite sonu ölçme-değerlendirme sorularını</strong> etkileşimli haritalarla çözün; <strong>100 puan</strong> üzerinden anlık karnenizi alıp sonuçlarınızı öğretmeninizin Google E-Tablosuna gönderin.</p>
+        <div class="hero-stats">
+          <div class="stat-box"><strong>5</strong><span>Modül</span></div>
+          <div class="stat-box"><strong>26</strong><span>İnteraktif Görev</span></div>
+          <div class="stat-box"><strong>17</strong><span>Etkileşimli Harita</span></div>
+          <div class="stat-box"><strong>100</strong><span>Tam Puan</span></div>
+        </div>
+      </div>
+
+      <form id="studentForm" class="welcome-form">
+        <h3>Öğrenci Girişi</h3>
+        <p class="muted">Bilgileriniz 100 puanlık değerlendirme karnesi ve öğretmen Google E-Tablosu kaydı için kullanılır.</p>
+        <div class="form-grid">
+          <label class="field">
+            <span>Ad Soyad *</span>
+            <input type="text" id="inputName" required placeholder="Örn: Zeynep Yılmaz" autocomplete="name" />
+          </label>
+          <label class="field">
+            <span>Sınıf / Şube *</span>
+            <input type="text" id="inputClass" required placeholder="Örn: 9-A" />
+          </label>
+          <label class="field">
+            <span>Okul Numarası *</span>
+            <input type="text" id="inputSchoolNo" required placeholder="Örn: 412" />
+          </label>
+        </div>
+        <div class="welcome-actions">
+          <button type="submit" class="btn btn-primary btn-lg">🚀 Uygulamaya Başla</button>
+          <button type="button" id="btnResumeDemo" class="btn btn-ghost hidden">Kaldığım Yerden Devam Et</button>
+        </div>
+        <div id="webhookStatusBanner" class="status-banner"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Ana Çalışma Alanı -->
+  <div id="appShell" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-head">
+        <span>ÜNİTE HARİTASI (100 PUAN)</span>
+        <button id="btnResetAll" class="link-danger" title="Tüm yanıtları sıfırla">Sıfırla</button>
+      </div>
+      <nav id="sidebarNav" class="sidebar-nav"></nav>
+    </aside>
+
+    <main id="mainContent" class="main-content">
+      <div id="taskContainer" class="task-container"></div>
+    </main>
+  </div>
+
+  <!-- Öğretmen / Google E-Tablo Ayar Modalı -->
+  <div id="teacherModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle">⚙️ Google E-Tablolar Bağlantı ve Öğretmen Ayarları</h3>
+        <button id="btnCloseModal" class="icon-btn" aria-label="Kapat">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-box">
+          <strong>📊 Hazır Google E-Tablonuz:</strong>
+          <p id="sheetRefWrap" style="margin:6px 0 0;"></p>
+        </div>
+
+        <label class="field" style="margin-top:14px;">
+          <span>Google Apps Script Web Uygulaması URL'si (<code>.../exec</code>)</span>
+          <input type="url" id="inputWebhookUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+        </label>
+        <div class="modal-btn-row">
+          <button type="button" id="btnSaveWebhook" class="btn btn-primary">Kaydet</button>
+          <button type="button" id="btnTestWebhook" class="btn btn-outline">Bağlantıyı Test Et</button>
+          <button type="button" id="btnCopyShareLink" class="btn btn-outline">🔗 Öğrenci Linkini Kopyala</button>
+        </div>
+        <div id="webhookTestResult" class="muted" style="margin-top:8px;font-size:0.88rem;"></div>
+
+        <details class="setup-guide" style="margin-top:16px;">
+          <summary><strong>📘 2 Dakikada Google E-Tablo Bağlama Adımları (Apps Script)</strong></summary>
+          <ol>
+            <li>Yukarıdaki <strong>Google E-Tablonuzu</strong> açın.</li>
+            <li>Üst menüden <strong>Uzantılar → Apps Script</strong>'e tıklayın.</li>
+            <li>Mevcut kodu silip aşağıdaki <strong>Apps Script Kodunu Kopyala</strong> butonuyla aldığınız kodu yapıştırın ve kaydedin.</li>
+            <li>Sağ üstten <strong>Dağıt → Yeni dağıtım → Tür: Web uygulaması</strong> seçin (Yürütme: <em>Ben</em>, Erişimi olanlar: <em>Herkes</em>).</li>
+            <li>Verilen <code>https://script.google.com/macros/s/.../exec</code> adresini yukarıdaki kutuya yapıştırıp <strong>Kaydet</strong>'e basın.</li>
+            <li><strong>Öğrenci Linkini Kopyala</strong> butonuyla (veya <code>js/config.js</code> içine yazarak) sınıfınızla paylaşın!</li>
+          </ol>
+          <button type="button" id="btnCopyGasCode" class="btn btn-outline btn-sm">📋 google-apps-script.gs Kodunu Kopyala</button>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="./js/bundle.js"></script>
+</body>
+</html>
